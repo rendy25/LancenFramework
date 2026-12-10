@@ -3,9 +3,9 @@ package main
 import (
 	"embed"
 	"fmt"
-	E "github.com/lancen-framework/lc/backend/lc-enterprise"
-	LC "github.com/lancen-framework/lc/backend/lc-go"
-	Q "github.com/lancen-framework/lc/backend/lc-query"
+	E "github.com/rendy25/LancenFramework/backend/lc-enterprise"
+	LC "github.com/rendy25/LancenFramework/backend/lc-go"
+	Q "github.com/rendy25/LancenFramework/backend/lc-query"
 	"net/http"
 	"os"
 	"path/filepath"

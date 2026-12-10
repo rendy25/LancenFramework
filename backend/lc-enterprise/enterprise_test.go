@@ -1,7 +1,7 @@
 package enterprise
 
 import (
-	LC "github.com/lancen-framework/lc/backend/lc-go"
+	LC "github.com/rendy25/LancenFramework/backend/lc-go"
 	"net/http/httptest"
 	"testing"
 	"time"

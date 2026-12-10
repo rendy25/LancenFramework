@@ -5,14 +5,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"reflect"
+	"strconv"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -46,6 +48,7 @@ type Context struct {
 	Writer  http.ResponseWriter
 	Request *http.Request
 	DI      *Container
+	Global  *Parameters
 }
 
 func (c *Context) Context() context.Context { return c.Request.Context() }
@@ -112,7 +115,7 @@ func (a *App) Handle(method, path string, h Handler, m ...Middleware) {
 		h = m[i](h)
 	}
 	a.mux.HandleFunc(method+" "+path, func(w http.ResponseWriter, r *http.Request) {
-		c := &Context{Writer: w, Request: r, DI: a.DI}
+		c := &Context{Writer: w, Request: r, DI: a.DI, Global: a.Global}
 		final := h
 		for i := len(a.middleware) - 1; i >= 0; i-- {
 			final = a.middleware[i](final)
@@ -125,8 +128,11 @@ func (a *App) Handle(method, path string, h Handler, m ...Middleware) {
 		}
 	})
 }
-func (a *App) Get(path string, h Handler, m ...Middleware)  { a.Handle(GET, path, h, m...) }
-func (a *App) Post(path string, h Handler, m ...Middleware) { a.Handle(POST, path, h, m...) }
+func (a *App) Get(path string, h Handler, m ...Middleware)    { a.Handle(GET, path, h, m...) }
+func (a *App) Post(path string, h Handler, m ...Middleware)   { a.Handle(POST, path, h, m...) }
+func (a *App) Put(path string, h Handler, m ...Middleware)    { a.Handle(PUT, path, h, m...) }
+func (a *App) Patch(path string, h Handler, m ...Middleware)  { a.Handle(PATCH, path, h, m...) }
+func (a *App) Delete(path string, h Handler, m ...Middleware) { a.Handle(DELETE, path, h, m...) }
 
 type trackedWriter struct {
 	http.ResponseWriter
@@ -134,6 +140,10 @@ type trackedWriter struct {
 }
 
 func (w *trackedWriter) WriteHeader(n int) {
+	if n >= 100 && n < 200 && n != 101 {
+		w.ResponseWriter.WriteHeader(n)
+		return
+	}
 	if !w.written {
 		w.written = true
 		w.ResponseWriter.WriteHeader(n)
@@ -152,7 +162,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if x := recover(); x != nil {
 			Log.Error("panic recovered")
 			if !tw.written {
-				http.Error(tw, "internal server error", 500)
+				_ = (&Context{Writer: tw, Request: r, DI: a.DI, Global: a.Global}).Error(500, "internal server error")
 			}
 		}
 	}()
@@ -160,13 +170,15 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 func (a *App) Run() error {
 	a.Global.Freeze()
-	srv := &http.Server{Addr: fmt.Sprintf("%s:%d", a.cfg.Host, a.cfg.Port), Handler: a, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+
+	srv := &http.Server{Addr: net.JoinHostPort(a.cfg.Host, strconv.Itoa(a.cfg.Port)), Handler: a, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	done := make(chan error, 1)
 	go func() { Log.Info("LC server", "address", srv.Addr); done <- srv.ListenAndServe() }()
 	select {
 	case e := <-done:
+		a.DI.Close()
 		if errors.Is(e, http.ErrServerClosed) {
 			return nil
 		}
@@ -175,8 +187,12 @@ func (a *App) Run() error {
 		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		e := srv.Shutdown(c)
+		if e != nil {
+			_ = srv.Close()
+			return e
+		}
 		a.DI.Close()
-		return e
+		return nil
 	}
 }
 
@@ -208,6 +224,8 @@ type entry struct {
 	once      sync.Once
 	value     any
 	transient bool
+	failed    bool
+	failure   any
 }
 type Container struct {
 	mu          sync.RWMutex
@@ -255,13 +273,24 @@ func Find[T any](c *Container) T {
 		return v.(T)
 	}
 	e.once.Do(func() {
+		completed := false
+		defer func() {
+			if !completed {
+				e.failed = true
+				e.failure = recover()
+			}
+		}()
 		v := e.factory()
 		initValue(v)
 		e.value = v
 		c.mu.Lock()
 		c.initialized = append(c.initialized, v)
 		c.mu.Unlock()
+		completed = true
 	})
+	if e.failed {
+		panic(e.failure)
+	}
 	return e.value.(T)
 }
 
@@ -277,7 +306,14 @@ func (c *Container) Close() {
 	c.mu.Unlock()
 	for i := len(vs) - 1; i >= 0; i-- {
 		if v, ok := vs[i].(interface{ OnClose() }); ok {
-			v.OnClose()
+			func() {
+				defer func() {
+					if recover() != nil {
+						Log.Error("dependency cleanup panic")
+					}
+				}()
+				v.OnClose()
+			}()
 		}
 	}
 }

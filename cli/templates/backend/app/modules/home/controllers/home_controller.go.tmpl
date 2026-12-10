@@ -1,4 +1,4 @@
 package controllers
-import( LC "github.com/lancen-framework/lc/backend/lc-go"; "__MODULE__/app/modules/home/models"; "__MODULE__/app/modules/home/views" )
+import( LC "github.com/rendy25/LancenFramework/backend/lc-go"; "__MODULE__/app/modules/home/models"; "__MODULE__/app/modules/home/views" )
 type HomeController struct{LC.Controller}
 func(c *HomeController) Index(ctx *LC.Context)error{return views.Render(ctx,models.Home{Message:"Hello from LC Go"})}

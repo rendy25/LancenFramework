@@ -18,3 +18,11 @@ func TestRegistry(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestRegistryRejectsPartialLoad(t *testing.T) {
+	f := fstest.MapFS{"a.sql": {Data: []byte("select 1")}, "z.sql": {Data: []byte(" ")}}
+	r, e := Load(f, ".")
+	if e == nil || r != nil {
+		t.Fatalf("expected no partial registry: %v %v", r, e)
+	}
+}
