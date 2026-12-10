@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.1.0-alpha.2" src="https://img.shields.io/badge/version-0.1.0--alpha.2-0891b2" />
+  <img alt="Version 0.1.0-alpha.3" src="https://img.shields.io/badge/version-0.1.0--alpha.3-0891b2" />
   <img alt="Go 1.23 or later" src="https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&amp;logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
   <img alt="Node.js 22 or later" src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&amp;logoColor=white" />
@@ -24,7 +24,7 @@
   <a href="docs/STATUS.md">Development status</a>
 </p>
 
-Development preview `0.1.0-alpha.2` — a working starting point across the six planned MVPs, **not** a complete release. LC Go uses Go's native `net/http`; LC Web uses a small independent TypeScript/DOM runtime. No Gin, Fiber or React is required. The Go module path targets this GitHub repository; the npm package is still local and has not been published.
+Development preview `0.1.0-alpha.3` — a working starting point across the six planned MVPs, **not** a complete release. LC Go uses Go's native `net/http`; LC Web uses a small independent TypeScript/DOM runtime. No Gin, Fiber or React is required. The Go module path targets this GitHub repository; the npm package is still local and has not been published.
 
 ## Roadmap
 
@@ -33,7 +33,7 @@ Development preview `0.1.0-alpha.2` — a working starting point across the six 
 | MVP 1 | LC Go — MVC, routing, DI | Initial core |
 | MVP 2 | LC Query — centralized SQL | Initial core |
 | MVP 3 | LC Web — reactive DOM and JSX | Initial core |
-| MVP 4 | LC CLI — project and module generator | Initial CLI |
+| MVP 4 | LC CLI — project and module generator | MVC/CRUD generators, dev watcher |
 | MVP 5 | LC Enterprise — security and integration | Partial implementation |
 | MVP 6 | LC Ecosystem — UI, benchmarks, tooling | Partial implementation |
 
@@ -85,20 +85,22 @@ $env:LC_FRAMEWORK_DIR = (Get-Location).Path
 .\bin\lc.exe create sample --fullstack
 ```
 
-Generated fullstack projects contain separate backend and frontend projects. In two terminals:
+From the generated project root (after adding the CLI to PATH):
 
 ```powershell
-cd sample/backend
-go run .
-```
-
-```powershell
-cd sample/frontend
+cd sample
+lc g module users
+lc g crud products
+lc g query products
+cd frontend
 npm install
-npm run dev
+cd ..
+lc dev --fullstack
 ```
 
-Vite proxies `/api` to port 8080. This scaffold requires access to npm to download TypeScript/Vite. Its `@lancen/web` dependency uses the locally built framework. `lc run` runs a backend from its own directory; `lc dev` runs the frontend Vite script from its own directory; full-stack orchestration and Go hot reload are not implemented. `lc g module users` creates basic Go MVC/service/repository stubs from inside a generated backend; wiring routes and bindings is manual. `lc build`, `lc test`, `lc version`, `lc doctor` are available; frontend scaffold has no test script until added by the developer. The CLI never overwrites an existing project or module directory.
+Open http://127.0.0.1:5173/products. Vite proxies `/api` to port 8080. The generated CRUD example uses a concurrency-safe in-memory repository; data resets when the backend restarts. `lc g query products` creates five parameterized PostgreSQL SQL templates in `backend/app/query/products/`; it does not connect them to the CRUD example or create tables. New backend scaffolds include an embedded SQL registry. The automatic route registries are managed through explicit `// lc:imports` and `// lc:routes` markers. Existing alpha.2 projects require a small manual migration before using automatic registration.
+
+`lc dev` detects backend, frontend or both from the current directory. Go file changes trigger a rebuild and process restart; failed builds retain the previous running server. Frontend HMR is provided by Vite (page reload may occur; no state-preserving LC HMR guarantee). `lc build`, `lc test`, `lc clean`, `lc doctor` and individual MVC generators are available. Generated frontend tests are TypeScript checks, not browser E2E. Local framework source and a built LC Web package are required, and npm access is needed for Vite. See [CLI guide](docs/CLI.md) for usage and migration.
 
 For Linux/macOS use `go build -o bin/lc ./cli` and `./bin/lc` in place of the Windows commands.
 
@@ -157,6 +159,6 @@ LC Web now exports `@lancen/web/jsx-dev-runtime` (`jsxDEV`, `Fragment`, and JSX 
 
 A public source repository does not by itself grant an open-source license. The maintainer has not yet finalized the license. Do not assume permission to redistribute or modify the project until a license is added.
 
-### Alpha.2 core stabilization
+### Alpha.3 CLI and developer experience
 
 See [CHANGELOG.md](CHANGELOG.md) and [development status](docs/STATUS.md) for verified changes and remaining limitations.

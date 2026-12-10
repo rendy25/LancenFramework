@@ -1,0 +1,11 @@
+package query
+
+import (
+    "embed"
+    Q "github.com/rendy25/LancenFramework/backend/lc-query"
+)
+
+//go:embed */*.sql
+var statements embed.FS
+
+func Load() (*Q.Registry, error) { return Q.Load(statements, ".") }

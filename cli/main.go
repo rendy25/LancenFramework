@@ -4,9 +4,9 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"go/format"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -16,7 +16,7 @@ import (
 //go:embed all:templates
 var templates embed.FS
 
-const version = "0.1.0-alpha.2"
+const version = "0.1.0-alpha.3"
 
 var validName = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
 
@@ -35,18 +35,10 @@ func run(args []string) error {
 		fmt.Println("Lancen Framework", version)
 		return nil
 	case "help", "--help":
-		fmt.Println("lc version | doctor | create NAME --backend/--frontend/--fullstack [--framework-dir=PATH] | run | dev | build | test | g module NAME")
+		fmt.Print(helpText)
 		return nil
 	case "doctor":
-		for _, tool := range []string{"go", "node", "npm", "git", "protoc", "protoc-gen-go", "protoc-gen-go-grpc"} {
-			p, e := exec.LookPath(tool)
-			if e != nil {
-				fmt.Printf("[MISSING] %s\n", tool)
-			} else {
-				fmt.Printf("[OK] %s: %s\n", tool, p)
-			}
-		}
-		return nil
+		return doctor()
 	case "create":
 		if len(args) < 3 {
 			return fmt.Errorf("usage: lc create NAME --fullstack")
@@ -70,33 +62,15 @@ func run(args []string) error {
 		}
 		return create(args[1], mode, root)
 	case "g", "generate":
-		if len(args) != 3 || args[1] != "module" {
-			return fmt.Errorf("usage: lc g module NAME")
-		}
-		return generate(args[2])
-	case "run":
-		return command(".", "go", "run", ".")
-	case "dev":
-		return command(".", "npm", "run", "dev")
-	case "build":
-		if _, e := os.Stat("go.mod"); e == nil {
-			return command(".", "go", "build", "./...")
-		}
-		return command(".", "npm", "run", "build")
-	case "test":
-		if _, e := os.Stat("go.mod"); e == nil {
-			return command(".", "go", "test", "./...")
-		}
-		return command(".", "npm", "test")
+		return generateCommand(args[1:])
+	case "run", "dev", "build", "test", "clean":
+		return projectCommand(args[0], args[1:])
 	default:
 		return fmt.Errorf("unknown command %s", args[0])
 	}
 }
 func command(dir, name string, args ...string) error {
-	if name == "npm" && os.PathSeparator == '\\' {
-		name = "npm.cmd"
-	}
-	c := exec.Command(name, args...)
+	c := toolCommand(name, args...)
 	c.Dir = dir
 	c.Stdout = os.Stdout
 	c.Stderr = os.Stderr
@@ -165,7 +139,14 @@ func create(name, mode, root string) error {
 				return err
 			}
 			s := strings.NewReplacer("__MODULE__", mod, "__GO_ROOT__", strconv.Quote(filepath.ToSlash(root)), "__NPM_ROOT__", string(npmRoot)).Replace(string(b))
-			return os.WriteFile(out, []byte(s), 0644)
+			data := []byte(s)
+			if strings.HasSuffix(out, ".go") {
+				data, e = format.Source(data)
+				if e != nil {
+					return e
+				}
+			}
+			return os.WriteFile(out, data, 0644)
 		})
 		if e != nil {
 			return e
@@ -173,30 +154,5 @@ func create(name, mode, root string) error {
 	}
 	ok = true
 	fmt.Println("Created", name, mode)
-	return nil
-}
-func generate(name string) error {
-	if !validName.MatchString(name) || strings.ContainsAny(name, "-_") {
-		return fmt.Errorf("module name must contain lowercase letters or digits")
-	}
-	if _, e := os.Stat("go.mod"); e != nil {
-		return fmt.Errorf("run generator inside backend project")
-	}
-	base := filepath.Join("app", "modules", name)
-	if e := os.Mkdir(base, 0755); e != nil {
-		return e
-	}
-	title := strings.ToUpper(name[:1]) + name[1:]
-	files := map[string]string{"controllers": "package controllers\n\ntype " + title + "Controller struct{}\n", "models": "package models\n\ntype " + title + "Model struct{}\n", "views": "package views\n", "bindings": "package bindings\n", "services": "package services\n", "repositories": "package repositories\n"}
-	for kind, s := range files {
-		dir := filepath.Join(base, kind)
-		if e := os.MkdirAll(dir, 0755); e != nil {
-			return e
-		}
-		if e := os.WriteFile(filepath.Join(dir, name+".go"), []byte(s), 0644); e != nil {
-			return e
-		}
-	}
-	fmt.Println("Generated", base, "(wire routes and dependencies manually)")
 	return nil
 }
