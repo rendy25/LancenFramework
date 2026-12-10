@@ -1,4 +1,4 @@
-# Development status — 0.1.0-alpha.1
+# Development status — 0.1.0-alpha.2
 
 | MVP | Working initial slice | Remaining release requirements |
 | --- | --- | --- |
@@ -9,12 +9,13 @@
 | 5 LC Enterprise | In-memory sessions/RBAC, rate limiter, headers, health | Distributed session/cache, Redis, JWT/OIDC, gRPC, WebSocket/SSE, jobs, security controls, tracing, metrics, audit |
 | 6 LC Ecosystem | Four basic UI components, sample app, microbenchmarks, README, status documentation | Full UI library, DevTools, reproducible cross-framework benchmarks, CI/CD, security audit, accessibility, published packages, stable release |
 
-## Verified in build environment
+## Verified in build environment (alpha.2)
 
-- Go 1.23.2 / Linux amd64: `go test ./...` and `go vet ./...` completed successfully (backend/core, SQL registry, enterprise role tests).
-- TypeScript 5.8.3 / Node 22.16.0: `npm test` completed successfully (3 tests: reactive batch and disposal, dynamic dependency, DI lifecycle).
-- CLI `create demo --fullstack` and backend `g module users` executed successfully; both generated backend states compiled with `go test ./...`.
-- Demo HTTP endpoints `/api/hello`, `/api/queries`, `/lc/index.js` returned expected content on port 18881 after port 8080 was found occupied in the build environment.
-- Browser headless rendering could not be confirmed; no database connection, npm/Vite scaffold dependency installation, Windows execution, external service or production security tests were completed. No benchmark claims are made.
+- Go 1.23.2 on Linux: build, unit tests, vet and race detector passed.
+- Node 22.16.0 / TypeScript 5.8.3: eight tests passed, including JSX export, reactive updates, lifecycle, circular dependency and mount recovery with mocked DOM.
+- CLI full-stack generation and generated backend compilation passed, including a generated users module. Frontend package JSON parsed successfully.
+- Go DI does not yet detect circular graphs. Close requires quiescent requests and dependency initialization; on shutdown timeout the caller must manage final cleanup.
+- SQL First uses database/sql with explicit scanner; actual PostgreSQL tests are pending.
+- GitHub Actions configuration is included but has not run remotely. Windows and Vite browser tests are not verified here.
 
-All six MVPs have an initial code slice; none should be marked fully complete against the original acceptance criteria. The API may change before the stable release.
+All six MVPs remain partial. This candidate is not a stable release.

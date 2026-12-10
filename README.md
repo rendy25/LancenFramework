@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.1.0-alpha.1" src="https://img.shields.io/badge/version-0.1.0--alpha.1-0891b2" />
+  <img alt="Version 0.1.0-alpha.2" src="https://img.shields.io/badge/version-0.1.0--alpha.2-0891b2" />
   <img alt="Go 1.23 or later" src="https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&amp;logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
   <img alt="Node.js 22 or later" src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&amp;logoColor=white" />
@@ -24,7 +24,7 @@
   <a href="docs/STATUS.md">Development status</a>
 </p>
 
-Development preview `0.1.0-alpha.1` — a working starting point across the six planned MVPs, **not** a complete release. LC Go uses Go's native `net/http`; LC Web uses a small independent TypeScript/DOM runtime. No Gin, Fiber or React is required. The GitHub module and npm names are local placeholders; no package has been published.
+Development preview `0.1.0-alpha.2` — a working starting point across the six planned MVPs, **not** a complete release. LC Go uses Go's native `net/http`; LC Web uses a small independent TypeScript/DOM runtime. No Gin, Fiber or React is required. The Go module path targets this GitHub repository; the npm package is still local and has not been published.
 
 ## Roadmap
 
@@ -105,7 +105,7 @@ For Linux/macOS use `go build -o bin/lc ./cli` and `./bin/lc` in place of the Wi
 ## Public API examples
 
 ```go
-import LC "github.com/lancen-framework/lc/backend/lc-go"
+import LC "github.com/rendy25/LancenFramework/backend/lc-go"
 
 app := LC.New(LC.Config{Name: "Demo", Port: 8080})
 LC.Put(app.DI, &HomeController{})
@@ -156,3 +156,7 @@ LC Web now exports `@lancen/web/jsx-dev-runtime` (`jsxDEV`, `Fragment`, and JSX 
 ## License and contribution status
 
 A public source repository does not by itself grant an open-source license. The maintainer has not yet finalized the license. Do not assume permission to redistribute or modify the project until a license is added.
+
+### Alpha.2 core stabilization
+
+See [CHANGELOG.md](CHANGELOG.md) and [development status](docs/STATUS.md) for verified changes and remaining limitations.

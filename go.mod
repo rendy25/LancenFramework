@@ -1,3 +1,3 @@
-module github.com/lancen-framework/lc
+module github.com/rendy25/LancenFramework
 
 go 1.23

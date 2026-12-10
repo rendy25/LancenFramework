@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -15,7 +16,7 @@ import (
 //go:embed all:templates
 var templates embed.FS
 
-const version = "0.1.0-alpha.1"
+const version = "0.1.0-alpha.2"
 
 var validName = regexp.MustCompile(`^[a-z][a-z0-9_-]*$`)
 
@@ -159,7 +160,11 @@ func create(name, mode, root string) error {
 			if e = os.MkdirAll(filepath.Dir(out), 0755); e != nil {
 				return e
 			}
-			s := strings.NewReplacer("__MODULE__", mod, "__GO_ROOT__", strconv.Quote(filepath.ToSlash(root)), "__NPM_ROOT__", "file:"+filepath.ToSlash(filepath.Join(root, "frontend"))).Replace(string(b))
+			npmRoot, err := json.Marshal("file:" + filepath.ToSlash(filepath.Join(root, "frontend")))
+			if err != nil {
+				return err
+			}
+			s := strings.NewReplacer("__MODULE__", mod, "__GO_ROOT__", strconv.Quote(filepath.ToSlash(root)), "__NPM_ROOT__", string(npmRoot)).Replace(string(b))
 			return os.WriteFile(out, []byte(s), 0644)
 		})
 		if e != nil {

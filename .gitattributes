@@ -1,41 +1,8 @@
-# Default line endings
 * text=auto eol=lf
-
-# Backend
-*.go text eol=lf
-*.mod text eol=lf
-*.sum text eol=lf
-
-# Frontend
-*.ts text eol=lf
-*.tsx text eol=lf
-*.js text eol=lf
-*.json text eol=lf
-*.css text eol=lf
-*.html text eol=lf
-
-# Database
-*.sql text eol=lf
-
-# Documentation
-*.md text eol=lf
-*.svg text eol=lf
-
-# Configuration
-*.yaml text eol=lf
-*.yml text eol=lf
-
-# Windows scripts
 *.bat text eol=crlf
 *.cmd text eol=crlf
-
-# Linux and macOS scripts
-*.sh text eol=lf
-
-# Binary files
 *.png binary
 *.jpg binary
 *.ico binary
-*.exe binary
 *.zip binary
-*.pdf binary
+*.exe binary

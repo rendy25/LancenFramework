@@ -40,7 +40,10 @@ func Load(fsys fs.FS, root string) (*Registry, error) {
 		r.statements[key] = string(b)
 		return nil
 	})
-	return r, e
+	if e != nil {
+		return nil, e
+	}
+	return r, nil
 }
 func (r *Registry) SQL(name string) (string, error) {
 	s, ok := r.statements[name]
@@ -107,4 +110,25 @@ func (d DB) Transaction(ctx context.Context, f func(*sql.Tx) error) error {
 		return e
 	}
 	return tx.Commit()
+}
+
+// First reads at most one row and returns sql.ErrNoRows if absent.
+func First[T any](ctx context.Context, e Executor, r *Registry, name string, scan func(*sql.Rows) (T, error), args ...any) (T, error) {
+	var zero T
+	s, err := r.SQL(name)
+	if err != nil {
+		return zero, err
+	}
+	rows, err := e.QueryContext(ctx, s, args...)
+	if err != nil {
+		return zero, err
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		if err = rows.Err(); err != nil {
+			return zero, err
+		}
+		return zero, sql.ErrNoRows
+	}
+	return scan(rows)
 }
