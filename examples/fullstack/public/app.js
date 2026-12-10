@@ -1,0 +1,5 @@
+import {LC} from '/lc/index.js';
+class HomeController extends LC.Controller { count=LC.rx(0); message=LC.rx('Loading...'); async onInit(){try{const result=await LC.connect('/api/hello');this.message.value=result.data.message;}catch(e){this.message.value=String(e);}} }
+class HomeBinding extends LC.Binding {dependencies(){LC.lazyPut(HomeController,()=>new HomeController());}}
+class HomeView extends LC.View {build(){const c=this.controller;return LC.h('main',null,LC.h('small',null,'LC GO + LC WEB · DEVELOPMENT PREVIEW'),LC.h('h1',null,'Lancen Framework'),LC.obx(()=>LC.h('p',{id:'api-message'},c.message.value)),LC.h('h2',null,'Reactive counter'),LC.obx(()=>LC.h('h1',{id:'count'},c.count.value)),LC.Button({title:'Increment',onClick:()=>c.count.value++}),LC.Button({title:'Reset',onClick:()=>c.count.value=0}),LC.h('p',null,'No React. Native Go HTTP + LC DOM.'),LC.h('a',{href:'/api/queries'},'View SQL registry'));}}
+LC.App({pages:[{name:'/',binding:new HomeBinding(),view:()=>new HomeView(LC.find(HomeController))}]}).mount('#app');

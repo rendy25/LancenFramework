@@ -1,0 +1,3 @@
+package main
+import("log"; LC "github.com/lancen-framework/lc/backend/lc-go"; "__MODULE__/app/modules/home/bindings"; "__MODULE__/app/modules/home/controllers")
+func main(){ app:=LC.New(LC.Config{Name:"LC Backend",Port:8080});app.InitialBinding(bindings.HomeBinding{});app.Get("/api/hello",func(c *LC.Context)error{return LC.Find[*controllers.HomeController](c.DI).Index(c)});if err:=app.Run();err!=nil{log.Fatal(err)} }

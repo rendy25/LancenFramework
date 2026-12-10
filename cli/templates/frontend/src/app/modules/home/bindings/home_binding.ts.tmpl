@@ -1,0 +1,3 @@
+import {LC} from '@lancen/web';
+import {HomeController} from '../controllers/home_controller';
+export class HomeBinding extends LC.Binding{dependencies(){LC.lazyPut(HomeController,()=>new HomeController());}}

@@ -1,0 +1,4 @@
+package bindings
+import(LC "github.com/lancen-framework/lc/backend/lc-go";"__MODULE__/app/modules/home/controllers")
+type HomeBinding struct{}
+func(HomeBinding) Dependencies(di *LC.Container){LC.LazyPut(di,func()*controllers.HomeController{return &controllers.HomeController{}})}
