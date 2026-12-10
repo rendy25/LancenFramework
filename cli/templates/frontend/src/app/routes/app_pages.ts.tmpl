@@ -1,0 +1,10 @@
+// LC CLI managed route registry. Keep the registration markers.
+import { LC, type Page } from '@lancen/web';
+import { HomeBinding } from '../modules/home/bindings/home_binding';
+import { HomeController } from '../modules/home/controllers/home_controller';
+import { HomeView } from '../modules/home/views/home_view';
+// lc:imports
+export const AppPages: Page[] = [
+    { name: '/', binding: new HomeBinding(), view: () => new HomeView(LC.find(HomeController)) },
+    // lc:routes
+];

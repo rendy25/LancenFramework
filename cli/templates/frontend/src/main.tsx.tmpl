@@ -1,5 +1,3 @@
-import {LC} from '@lancen/web';
-import {HomeBinding} from './app/modules/home/bindings/home_binding';
-import {HomeController} from './app/modules/home/controllers/home_controller';
-import {HomeView} from './app/modules/home/views/home_view';
-LC.App({pages:[{name:'/',binding:new HomeBinding(),view:()=>new HomeView(LC.find(HomeController))}]}).mount('#app');
+import { LC } from '@lancen/web';
+import { AppPages } from './app/routes/app_pages';
+LC.App({pages: AppPages}).mount('#app');

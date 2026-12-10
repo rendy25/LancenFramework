@@ -1,3 +1,4 @@
 import {LC} from '@lancen/web';
 import {HomeController} from '../controllers/home_controller';
-export class HomeView extends LC.View<HomeController>{build(){return <main><h1>Lancen Framework</h1>{LC.obx(()=> <h2>{this.controller.count.value}</h2>)}<button onClick={()=>this.controller.increment()}>Increment</button></main>;}}
+import {AppPages} from '../../../routes/app_pages';
+export class HomeView extends LC.View<HomeController>{build(){return <main><h1>Lancen Framework</h1>{LC.obx(()=> <h2>{this.controller.count.value}</h2>)}<button onClick={()=>this.controller.increment()}>Increment</button><nav>{AppPages.filter(p=>p.name!=='/').map(p=><p><a href={p.name} onClick={(e:MouseEvent)=>{e.preventDefault();LC.toNamed(p.name);}}>{p.name}</a></p>)}</nav></main>;}}
